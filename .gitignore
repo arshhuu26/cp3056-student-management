@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Virtual environments and local environment variables
+venv/
+.venv/
+.env
+
+# Local SQLite database and Flask instance files
+instance/
+*.sqlite
+*.sqlite3
+*.db
+
+# Test artifacts
+.pytest_cache/
+.coverage
+htmlcov/

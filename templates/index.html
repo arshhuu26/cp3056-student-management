@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Student Information Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-content">
+            <div class="brand-mark" aria-hidden="true">CP</div>
+            <div>
+                <p class="eyebrow">CP3056 · Cloud Computing Technologies</p>
+                <h1>Student Information Management</h1>
+            </div>
+        </div>
+    </header>
+
+    <main class="container page-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-list" aria-live="polite">
+                    {% for category, message in messages %}
+                        <p class="flash flash-{{ category }}">{{ message }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <section class="panel" aria-labelledby="add-heading">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Student records</p>
+                    <h2 id="add-heading">Register a student</h2>
+                </div>
+                <span class="section-number">01</span>
+            </div>
+            <form action="{{ url_for('add_student') }}" method="post" class="student-form">
+                <label>
+                    Register number
+                    <input type="text" name="register_number" maxlength="50"
+                           placeholder="e.g. 23CS001" required>
+                </label>
+                <label>
+                    Student name
+                    <input type="text" name="student_name" maxlength="120"
+                           placeholder="Full name" required>
+                </label>
+                <label>
+                    Department
+                    <input type="text" name="department" maxlength="120"
+                           placeholder="e.g. Computer Science" required>
+                </label>
+                <label>
+                    Email address
+                    <input type="email" name="email" maxlength="254"
+                           placeholder="student@example.edu" required>
+                </label>
+                <button class="button button-primary form-submit" type="submit">
+                    Add student
+                </button>
+            </form>
+        </section>
+
+        <section class="panel" aria-labelledby="search-heading">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Find a record</p>
+                    <h2 id="search-heading">Search by register number</h2>
+                </div>
+                <span class="section-number">02</span>
+            </div>
+            <form action="{{ url_for('search_student') }}" method="get" class="search-form">
+                <label class="visually-hidden" for="search-register-number">
+                    Register number
+                </label>
+                <input id="search-register-number" type="search" name="register_number"
+                       value="{{ search_value|default('') }}"
+                       placeholder="Enter a register number">
+                <button class="button button-secondary" type="submit">Search</button>
+            </form>
+
+            {% if search_performed|default(false) %}
+                {% if search_result %}
+                    <div class="search-result">
+                        <p class="result-label">Matching student</p>
+                        <dl class="student-details">
+                            <div><dt>Register number</dt><dd>{{ search_result.register_number }}</dd></div>
+                            <div><dt>Name</dt><dd>{{ search_result.student_name }}</dd></div>
+                            <div><dt>Department</dt><dd>{{ search_result.department }}</dd></div>
+                            <div><dt>Email</dt><dd>{{ search_result.email }}</dd></div>
+                        </dl>
+                    </div>
+                {% else %}
+                    <p class="search-message">{{ search_message }}</p>
+                {% endif %}
+            {% endif %}
+        </section>
+
+        <section class="panel" aria-labelledby="students-heading">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">Directory</p>
+                    <h2 id="students-heading">Registered students</h2>
+                </div>
+                <span class="count-badge">{{ students|length }} total</span>
+            </div>
+
+            {% if students %}
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th scope="col">Register number</th>
+                                <th scope="col">Student name</th>
+                                <th scope="col">Department</th>
+                                <th scope="col">Email address</th>
+                                <th scope="col"><span class="visually-hidden">Actions</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for student in students %}
+                                <tr>
+                                    <td class="register-number">{{ student.register_number }}</td>
+                                    <td>{{ student.student_name }}</td>
+                                    <td>{{ student.department }}</td>
+                                    <td><a href="mailto:{{ student.email }}">{{ student.email }}</a></td>
+                                    <td class="action-cell">
+                                        <form action="{{ url_for('delete_student', student_id=student.id) }}"
+                                              method="post"
+                                              onsubmit="return confirm('Delete this student record?');">
+                                            <button class="button button-danger" type="submit">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <p class="empty-title">No student records yet</p>
+                    <p>Add a student using the form above to start your directory.</p>
+                </div>
+            {% endif %}
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">Student Information Management System · CP3056 Practical Project</div>
+    </footer>
+</body>
+</html>
